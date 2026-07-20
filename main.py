@@ -76,3 +76,24 @@ async def searchTitle(key:str):
     response = supabase.table('tasks').select('*').ilike('title', f"%{key}%").execute()
     return response.data
 
+@app.get('/stats')
+async def getStats():
+    countResponse = supabase.table('tasks').select('*', count='exact').limit(0).execute()
+    totalCount = countResponse.count
+    
+    completedResponse = supabase.table('tasks').select('*',count='exact').eq('completed', True).limit(0).execute()
+    completedCount = completedResponse.count
+    
+    pendingResponse = supabase.table('tasks').select('*', count='exact').eq('completed', False).limit(0).execute()
+    pendingCount = pendingResponse.count
+    return {
+        "total": totalCount,
+        "completed": completedCount,
+        "pending": pendingCount
+    }
+
+
+@app.delete('/tasks/clear/completed')
+async def clearCompleted():
+    response = supabase.table('tasks').delete().eq('completed', True).execute()
+    return response
